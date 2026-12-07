@@ -1,0 +1,41 @@
+"""Settings for the independent, system-clock-based thermometer app."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+from thermos.data_grabber import MASTER_DEVICE_LIST
+
+SENSORS = ("T1", "T3", "T4", "T6", "T7", "T8")
+CONFIG = {
+    "devices": [dict(d) for d in MASTER_DEVICE_LIST if d["id"] in SENSORS],
+    "data_dir": str(ROOT / "output"),
+    "output_filename": "thermometers.sqlite3",
+    "scan_timeout": 12.0,
+    "connect_timeout": 10.0,
+    "idle_timeout": 6.0,
+    "retry_pause": 2.0,
+    "max_connect_retries": 10,
+    "max_workers": 6,
+    "serialize_scan": True,
+    "adapter": None,  # BlueZ default; set "hci1" to use the second adapter.
+    "show_progress": True,
+    "progress_hz": 0.1,
+    # Seconds between stored averages. Used only for the initial estimated
+    # backfill and older records; overlap alignment never uses device clocks.
+    "sample_seconds": {"T1": 48.0, "T3": 1800.0, "T4": 120.0,
+                       "T6": 1800.0, "T7": 1800.0, "T8": 1800.0},
+    "minimum_overlap": 8,
+    "plot": {
+        "out_dir": str(ROOT / "output"),
+        "tz": "Europe/Amsterdam",
+        "days": 7,
+        "devices": list(SENSORS),
+        "save_only": True,
+        "figsize": (16, 9),
+        "linewidth": 1.3,
+        "temperature_ylim": None,
+        "temperature_top_devices": ["T6"],
+        "legend": {"ncol": 3},
+        "colors": {"T1": "#1f77b4", "T3": "#2ca02c", "T4": "#d62728",
+                   "T6": "#8c564b", "T7": "#e377c2", "T8": "#7f7f7f"},
+    },
+}

@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+output/*
+!output/thermometers.sqlite3
+!output/temperature.png

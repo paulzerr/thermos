@@ -1,0 +1,57 @@
+"""Read SQLite into the existing plotter, with a host-clock seven-day window."""
+import sqlite3
+import time
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import matplotlib.dates as mdates
+import pandas as pd
+from thermos.plotter import THERMOS as OriginalPlotter
+
+
+class THERMOS(OriginalPlotter):
+    def __init__(self, config):
+        super().__init__(config)
+        self.database = Path(config['data_dir']) / config['output_filename']
+        self.window_end = time.time()
+        self.live_rows = []
+
+    def load(self):
+        with sqlite3.connect(self.database) as db:
+            frame = pd.read_sql_query("""
+                SELECT sensor AS device_id, recorded_at AS unix_ts,
+                       temperature / 100.0 AS temp_c, humidity / 100.0 AS humidity,
+                       battery AS battery_mV FROM history
+                WHERE recorded_at >= ? AND recorded_at <= ?
+            """, db, params=(self.window_end - float(self.days) * 86400, self.window_end))
+            db.row_factory = sqlite3.Row
+            self.live_rows = db.execute("""
+                SELECT l.* FROM live l JOIN
+                (SELECT sensor, MAX(observed_at) AS t FROM live GROUP BY sensor) latest
+                ON l.sensor=latest.sensor AND l.observed_at=latest.t
+                WHERE l.observed_at >= ?
+            """, (self.window_end - float(self.days) * 86400,)).fetchall()
+        if self.devices:
+            frame = frame[frame.device_id.isin(self.devices)].copy()
+        return self._sanitize_and_split(frame)
+
+    def _finish_figure(self, ax, y_major=None, y_minor=None):
+        super()._finish_figure(ax, y_major, y_minor)
+        zone = ZoneInfo(self.tz)
+        start = pd.Timestamp(self.window_end - float(self.days) * 86400, unit='s', tz='UTC')
+        end = pd.Timestamp(self.window_end, unit='s', tz='UTC')
+        ax.set_xlim(start, end)
+        ax.xaxis.set_major_locator(mdates.DayLocator(tz=zone))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('%d %b', tz=zone))
+        ax.figure.suptitle(f"Temperature · last {self.days} days · {self.tz}", fontsize=18)
+        ax.figure.text(0.5, 0.015,
+                       "History: estimated initial times, then value-overlap alignment. Dots: live readings at system time.",
+                       ha='center', fontsize=9, color='#555555')
+        for row in self.live_rows:
+            sensor = row['sensor']
+            if self.devices and sensor not in self.devices:
+                continue
+            target = ax.figure.axes[0] if sensor in self.temperature_top_devices else ax
+            target.scatter(pd.Timestamp(row['observed_at'], unit='s', tz='UTC'),
+                           row['temperature'] / 100, s=35, zorder=5,
+                           color=self.colors.get(sensor), edgecolors='white', linewidths=0.6)
