@@ -1,0 +1,280 @@
+{
+  "runs": [
+    {
+      "run": "output/runs/20261208_160730_113781_parallel_3_validation",
+      "scanner_policy": "Shared scan through end of run",
+      "adapter": "hci1",
+      "parallel_devices": 3,
+      "elapsed_seconds": 109.266,
+      "outcome": "complete",
+      "cache_loaded": [],
+      "retries": [],
+      "history_transfer_seconds": {
+        "T4": 0.2442,
+        "T1": 0.4776,
+        "T6": 0.1726,
+        "T8": 0.1992,
+        "T3": 0.1758,
+        "T7": 0.2391
+      },
+      "sensors": {
+        "T4": {
+          "received": 194,
+          "inserted": 99,
+          "matched": 95,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T1": {
+          "received": 394,
+          "inserted": 254,
+          "matched": 140,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T6": {
+          "received": 73,
+          "inserted": 7,
+          "matched": 66,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T8": {
+          "received": 73,
+          "inserted": 6,
+          "matched": 67,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T3": {
+          "received": 73,
+          "inserted": 7,
+          "matched": 66,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T7": {
+          "received": 73,
+          "inserted": 6,
+          "matched": 67,
+          "alignment": "overlap",
+          "detail": null
+        }
+      },
+      "peak_service_ready_links": 1,
+      "peak_physical_links_from_bluez_log": 1
+    },
+    {
+      "run": "output/runs/20261208_161000_634157_parallel_6_validation",
+      "scanner_policy": "Stop scan once all six cached (caused two stale entries)",
+      "adapter": "hci1",
+      "parallel_devices": 6,
+      "elapsed_seconds": 90.474,
+      "outcome": "complete",
+      "cache_loaded": [],
+      "retries": [
+        {
+          "sensor": "T7",
+          "error": "BleakError(\"device 'dev_A4_C1_38_09_D2_A3' not found\")"
+        },
+        {
+          "sensor": "T3",
+          "error": "BleakError(\"device 'dev_A4_C1_38_B8_1C_80' not found\")"
+        }
+      ],
+      "history_transfer_seconds": {
+        "T4": 0.2257,
+        "T1": 0.3194,
+        "T8": 0.2643,
+        "T6": 0.1979,
+        "T7": 0.2226,
+        "T3": 0.3199
+      },
+      "sensors": {
+        "T4": {
+          "received": 96,
+          "inserted": 1,
+          "matched": 95,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T1": {
+          "received": 143,
+          "inserted": 3,
+          "matched": 140,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T8": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T6": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T7": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T3": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        }
+      },
+      "peak_service_ready_links": 2,
+      "peak_physical_links_from_bluez_log": 2
+    },
+    {
+      "run": "output/runs/20261208_161220_300935_parallel_3_validation",
+      "scanner_policy": "Keep scan until all connected or done",
+      "adapter": "hci1",
+      "parallel_devices": 3,
+      "elapsed_seconds": 129.049,
+      "outcome": "complete",
+      "cache_loaded": [],
+      "retries": [
+        {
+          "sensor": "T3",
+          "error": "BleakError(\"device 'dev_A4_C1_38_B8_1C_80' not found\")"
+        },
+        {
+          "sensor": "T6",
+          "error": "BleakError(\"device 'dev_A4_C1_38_A1_C0_54' not found\")"
+        }
+      ],
+      "history_transfer_seconds": {
+        "T7": 0.3593,
+        "T4": 1.194,
+        "T1": 0.2393,
+        "T6": 0.1456,
+        "T8": 0.2189,
+        "T3": 0.2007
+      },
+      "sensors": {
+        "T7": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T4": {
+          "received": 96,
+          "inserted": 1,
+          "matched": 95,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T1": {
+          "received": 143,
+          "inserted": 3,
+          "matched": 140,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T6": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T8": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T3": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        }
+      },
+      "peak_service_ready_links": 1,
+      "peak_physical_links_from_bluez_log": 1
+    },
+    {
+      "run": "output/runs/20261208_161443_418333_parallel_3_validation",
+      "scanner_policy": "Keep scan until all connected or done; refresh warm cache too",
+      "adapter": "hci1",
+      "parallel_devices": 3,
+      "elapsed_seconds": 108.162,
+      "outcome": "complete",
+      "cache_loaded": [
+        "T3"
+      ],
+      "retries": [],
+      "history_transfer_seconds": {
+        "T3": 0.1707,
+        "T6": 0.1206,
+        "T1": 0.2063,
+        "T8": 0.1882,
+        "T7": 0.2431,
+        "T4": 0.2266
+      },
+      "sensors": {
+        "T3": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T6": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T1": {
+          "received": 142,
+          "inserted": 3,
+          "matched": 139,
+          "alignment": "overlap",
+          "detail": null
+        },
+        "T8": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T7": {
+          "received": 67,
+          "inserted": 0,
+          "matched": 67,
+          "alignment": "unchanged",
+          "detail": null
+        },
+        "T4": {
+          "received": 96,
+          "inserted": 2,
+          "matched": 94,
+          "alignment": "overlap",
+          "detail": null
+        }
+      },
+      "peak_service_ready_links": 1,
+      "peak_physical_links_from_bluez_log": 1
+    }
+  ]
+}

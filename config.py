@@ -15,6 +15,7 @@ CONFIG = {
     "retry_pause": 2.0,
     "adapter": "hci1",  # The single adapter used in the live connection tests.
     "progress_hz": 4.0,
+    "parallel_devices": 3,
     "outside_temperature": {"location": "Maastricht, NL", "station": "6380"},
     # Seconds between stored averages. Used only for the initial estimated
     # backfill and older records; overlap alignment never uses device clocks.

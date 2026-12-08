@@ -77,10 +77,11 @@ class TerminalTable:
                           f'try {s.connect_try}' if s.state == 'connecting' else
                           f'failed ({s.connect_try})' if s.connect_try else '-')
             rows.append(line((s.device_id,
-                              f'found({s.finding_try})' if s.found else f'try {s.finding_try}',
+                              ('cached' if not s.finding_try else f'found({s.finding_try})') if s.found else f'try {s.finding_try}',
                               connection, s.received_total or '-',
+                              'not merged' if s.state == 'unmatched' else
                               'done' if s.saved or s.done else 'writing' if s.writing else '-',
-                              'done' if s.done else s.state)))
+                              s.state if s.state == 'unmatched' else 'done' if s.done else s.state)))
         if self.previous is None:
             header = line(('ID', 'FIND', 'CONNECT', 'RX(total)', 'WRITE', 'STATE'))
             self.stream.write(('\x1b[?25l' if self.tty else '') + header + '\n'

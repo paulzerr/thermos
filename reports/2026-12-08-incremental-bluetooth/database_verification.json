@@ -1,0 +1,71 @@
+{
+  "quick_check": "ok",
+  "foreign_key_errors": [],
+  "before_snapshot": "output/runs/20261208_160730_113781_parallel_3_validation/before.sqlite3",
+  "tables": {
+    "history": {
+      "before": 129597,
+      "after": 129989,
+      "original_rows_changed_or_missing": 0
+    },
+    "packets": {
+      "before": 727430,
+      "after": 729854,
+      "original_rows_changed_or_missing": 0
+    },
+    "live": {
+      "before": 35,
+      "after": 57,
+      "original_rows_changed_or_missing": 0
+    },
+    "downloads": {
+      "before": 38,
+      "after": 62,
+      "original_rows_changed_or_missing": 0
+    }
+  },
+  "newest_downloads": [
+    {
+      "sensor": "T1",
+      "received": 142,
+      "inserted": 3,
+      "matched": 139,
+      "alignment": "overlap"
+    },
+    {
+      "sensor": "T3",
+      "received": 67,
+      "inserted": 0,
+      "matched": 67,
+      "alignment": "unchanged"
+    },
+    {
+      "sensor": "T4",
+      "received": 96,
+      "inserted": 2,
+      "matched": 94,
+      "alignment": "overlap"
+    },
+    {
+      "sensor": "T6",
+      "received": 67,
+      "inserted": 0,
+      "matched": 67,
+      "alignment": "unchanged"
+    },
+    {
+      "sensor": "T7",
+      "received": 67,
+      "inserted": 0,
+      "matched": 67,
+      "alignment": "unchanged"
+    },
+    {
+      "sensor": "T8",
+      "received": 67,
+      "inserted": 0,
+      "matched": 67,
+      "alignment": "unchanged"
+    }
+  ]
+}
