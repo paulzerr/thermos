@@ -552,6 +552,35 @@ class BluetoothQueueTests(unittest.IsolatedAsyncioTestCase):
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_collection_takes_deployment_lock_before_application_imports(self):
+        import builtins
+        import fcntl
+        import grab_data
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'output'
+            output.mkdir()
+            original_import = builtins.__import__
+            def guarded_import(name, *args, **kwargs):
+                self.assertNotIn(name, ('config', 'downloader', 'plotter', 'runtime', 'outside_weather'))
+                return original_import(name, *args, **kwargs)
+            with (output / 'grab_data.lock').open('a') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                with patch('grab_data.APP_ROOT', Path(tmp)), patch('builtins.__import__', guarded_import), self.assertRaises(SystemExit):
+                    grab_data.main()
+
+    def test_machine_settings_override_defaults_without_replacing_other_plot_settings(self):
+        import runpy
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = Path(__file__).with_name('config.py')
+            (root / 'config.py').write_text(source.read_text())
+            (root / 'config.local.json').write_text(json.dumps({'adapter': 'hci0', 'plot': {'start_date': '2026-12-05'}}))
+            config = runpy.run_path(str(root / 'config.py'))['CONFIG']
+            self.assertEqual(config['adapter'], 'hci0')
+            self.assertEqual(config['plot']['start_date'], '2026-12-05')
+            self.assertEqual(config['plot']['days'], 7)
+            self.assertEqual(config['parallel_devices'], 3)
+
     def test_entrypoint_sends_download_and_plot_messages_to_files(self):
         import grab_data
         with tempfile.TemporaryDirectory() as tmp:
@@ -565,9 +594,9 @@ class RuntimeTests(unittest.TestCase):
                 print('plot diagnostic')
                 return 'temperature.png', None, None
             stream = io.StringIO()
-            with patch('grab_data.CONFIG', config), patch('sys.stdout', stream), \
-                 patch('grab_data.collect_outside_temperature') as weather, \
-                 patch('grab_data.Downloader') as downloader, patch('grab_data.Plotter') as plotter:
+            with patch('grab_data.APP_ROOT', Path(tmp)), patch('config.CONFIG', config), patch('sys.stdout', stream), \
+                 patch('outside_weather.collect_outside_temperature') as weather, \
+                 patch('downloader.THERMOS') as downloader, patch('plotter.THERMOS') as plotter:
                 downloader.side_effect = lambda cfg: SimpleNamespace(download=lambda: download(cfg))
                 plotter.return_value.plot.side_effect = plot
                 grab_data.main()

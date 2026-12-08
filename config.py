@@ -1,5 +1,6 @@
 """Settings for the independent, system-clock-based thermometer app."""
 from pathlib import Path
+import json
 
 ROOT = Path(__file__).resolve().parent
 from thermos.data_grabber import MASTER_DEVICE_LIST
@@ -38,3 +39,10 @@ CONFIG = {
                    "outside_temperature": "#17becf"},
     },
 }
+
+# Keep machine-specific settings outside the tracked source.
+local_config = ROOT / 'config.local.json'
+if local_config.exists():
+    overrides: dict = json.loads(local_config.read_text())
+    CONFIG.update({key: value for key, value in overrides.items() if key != 'plot'})
+    CONFIG['plot'].update(overrides.get('plot', {}))

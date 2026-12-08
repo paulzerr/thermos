@@ -121,6 +121,17 @@ class OutsideWeatherTests(unittest.TestCase):
         finally:
             plt.close('all')
 
+    def test_plot_cutoff_is_optional_and_database_connection_is_read_only(self) -> None:
+        self.assertTrue(self.collect([self.report]))
+        self.config['plot'] = {**CONFIG['plot'], 'start_date': '2026-12-05'}
+        plotter = Plotter(self.config)
+        self.assertGreaterEqual(plotter.window_start, datetime(2026, 12, 5, tzinfo=ZoneInfo('Europe/Amsterdam')).timestamp())
+        self.assertLessEqual(plotter.window_end - plotter.window_start, 7 * 86400)
+        missing = {**self.config, 'output_filename': 'missing.sqlite3'}
+        with self.assertRaises(sqlite3.OperationalError):
+            Plotter(missing).load()
+        self.assertFalse((self.root / 'missing.sqlite3').exists())
+
     def test_historical_import_is_audited_idempotent_and_preserves_sensor_data(self) -> None:
         database: Path = self.root / self.config['output_filename']
         store = Store(database)

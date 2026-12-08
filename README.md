@@ -20,6 +20,12 @@ verified overlap, updates `output/thermometers.sqlite3`, and saves
 Paths are relative to this folder, independent of the current working directory.
 The legacy Bluetooth and plotting helpers are bundled in `thermos/`, so this repository is self-contained.
 
+After an authorized GitHub push, deploy the exact pushed commit to VIM3 using
+the [deployment workflow](VIM3_DEPLOYMENT.md). It preserves the board's database,
+environment, `hci0`, December 5 plotting cutoff and read-only Android service.
+Machine-specific overrides live in untracked `config.local.json`. Collection
+takes the deployment lock before importing app code. Unattended updating is
+proposed in that workflow and remains disabled.
 
 Each `grab_data.py` run also fetches **outside_temperature** for Maastricht, NL,
 before the Bluetooth downloads, using the free
@@ -228,7 +234,7 @@ Run the synchronization regression tests:
 
 ```bash
 cd /home/rainfern/ALL_PROJECTS/thermos
-python -m unittest -v test_sync test_outside_weather test_connection_analysis
+python -m unittest discover -v
 ```
 
 ## Included output

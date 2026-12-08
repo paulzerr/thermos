@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .env
 .env.*
+config.local.json
 output/*
 !output/thermometers.sqlite3
 !output/temperature.png
