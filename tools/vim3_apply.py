@@ -87,7 +87,7 @@ for line in Path('requirements.txt').read_text().splitlines():
             if not local_config.exists():
                 local_config.write_text(plan['local_config'])
             run(['git', 'read-tree', plan['sha']], app)
-            run(['git', 'update-ref', 'refs/heads/master', plan['sha'], plan['before_sha']], app)
+            run(['git', 'update-ref', 'HEAD', plan['sha'], plan['before_sha']], app)
             for name, expected in plan['sources'].items():
                 if digest(app / name) != expected:
                     raise ValueError('Installed source mismatch: ' + name)
@@ -114,7 +114,7 @@ for line in Path('requirements.txt').read_text().splitlines():
             if plan['local_config_before_sha256'] is None:
                 local_config.unlink(missing_ok=True)
             run(['git', 'read-tree', plan['before_sha']], app)
-            run(['git', 'update-ref', 'refs/heads/master', plan['before_sha']], app)
+            run(['git', 'update-ref', 'HEAD', plan['before_sha']], app)
             raise
         return {'sha': plan['sha'], 'database_sha256': digest(database), 'integrity': integrity,
                 'phone_schema': phone['schema'], 'phone_sensor_ids': [s['id'] for s in phone['sensors']],

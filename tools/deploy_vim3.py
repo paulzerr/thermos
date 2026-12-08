@@ -49,8 +49,8 @@ with (app/'output/grab_data.lock').open('rb') as lock:
  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
  state=subprocess.check_output(['systemctl','show','thermos.service','--property=ActiveState','--value'],text=True).strip()
  if state not in ('inactive','failed'):raise SystemExit('Collection is active; defer deployment')
- branch=subprocess.check_output(['git','symbolic-ref','HEAD'],cwd=app,text=True).strip()
- if branch!='refs/heads/master':raise SystemExit('Expected board branch master')
+ branch=subprocess.run(['git','symbolic-ref','--quiet','HEAD'],cwd=app,text=True,capture_output=True).stdout.strip()
+ if branch not in ('','refs/heads/master'):raise SystemExit('Expected master or a pinned deployment commit')
  old=subprocess.check_output(['git','ls-tree','-r','--name-only','HEAD'],cwd=app,text=True).splitlines()
  paths=sorted(set(json.loads(sys.argv[1]))|{name for name in old if not protected(name)})
  local=app/'config.local.json'

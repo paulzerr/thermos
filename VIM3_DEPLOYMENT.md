@@ -41,7 +41,8 @@ The board runs `/home/khadas/thermos`, using `.venv/bin/python`.
    It stages source only, checks installed dependency versions, runs all upstream
    tests against scratch data, then activates source under the same lock.
    Git fetch is bounded and noninteractive. Git metadata is updated without
-   checking out/resetting the operating output files. No root privileges or
+   checking out/resetting the operating output files. A pinned detached HEAD or
+   local `master` is supported; its existing layout is preserved. No root privileges or
    service-definition changes are required. No collection is started.
 5. Retain `apply.log` and the final JSON result; independently verify the board's
    HEAD matches the pushed SHA and the phone endpoint returns schema 1. Check

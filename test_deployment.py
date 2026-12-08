@@ -5,6 +5,8 @@ import io
 import json
 import sqlite3
 import tempfile
+import os
+import subprocess
 import unittest
 from contextlib import ExitStack, closing
 from pathlib import Path
@@ -16,6 +18,36 @@ from tools import deploy_vim3, vim3_apply
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_git_head_update_supports_pinned_and_master_deployments_without_touching_output(self):
+        for detached in (False, True):
+            with self.subTest(detached=detached), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                env = {**os.environ, 'GIT_AUTHOR_NAME': 'Thermos test', 'GIT_COMMITTER_NAME': 'Thermos test',
+                       'GIT_AUTHOR_EMAIL': 'test@example.invalid', 'GIT_COMMITTER_EMAIL': 'test@example.invalid'}
+                def git(*args):
+                    return subprocess.check_output(['git', *args], cwd=root, env=env, text=True, stderr=subprocess.DEVNULL).strip()
+                git('init', '-b', 'master')
+                (root / 'source.py').write_text('old')
+                (root / 'output').mkdir()
+                (root / 'output/data').write_text('repository data')
+                git('add', '.')
+                git('commit', '-qm', 'old release')
+                old = git('rev-parse', 'HEAD')
+                (root / 'source.py').write_text('new')
+                git('commit', '-qam', 'new release')
+                new = git('rev-parse', 'HEAD')
+                if detached:
+                    git('checkout', '--detach', old)
+                else:
+                    git('reset', '--mixed', old)
+                (root / 'output/data').write_text('board operating data')
+                git('read-tree', new)
+                git('update-ref', 'HEAD', new, old)
+                self.assertEqual(git('rev-parse', 'HEAD'), new)
+                self.assertEqual((root / 'output/data').read_text(), 'board operating data')
+                branch = subprocess.run(['git', 'symbolic-ref', '--quiet', 'HEAD'], cwd=root, text=True, capture_output=True)
+                self.assertEqual(branch.returncode, 1 if detached else 0)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
