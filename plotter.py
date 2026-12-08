@@ -44,14 +44,10 @@ class THERMOS(OriginalPlotter):
         ax.xaxis.set_major_locator(mdates.DayLocator(tz=zone))
         ax.xaxis.set_major_formatter(mdates.DateFormatter('%d %b', tz=zone))
         ax.figure.suptitle(f"Temperature · last {self.days} days · {self.tz}", fontsize=18)
-        ax.figure.text(0.5, 0.015,
-                       "History: estimated initial times, then value-overlap alignment. Dots: live readings at system time.",
-                       ha='center', fontsize=9, color='#555555')
         for row in self.live_rows:
             sensor = row['sensor']
             if self.devices and sensor not in self.devices:
                 continue
-            target = ax.figure.axes[0] if sensor in self.temperature_top_devices else ax
-            target.scatter(pd.Timestamp(row['observed_at'], unit='s', tz='UTC'),
+            ax.scatter(pd.Timestamp(row['observed_at'], unit='s', tz='UTC'),
                            row['temperature'] / 100, s=35, zorder=5,
                            color=self.colors.get(sensor), edgecolors='white', linewidths=0.6)

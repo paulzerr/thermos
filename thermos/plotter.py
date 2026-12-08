@@ -255,9 +255,12 @@ class THERMOS:
                 dev_colors[dev] = default_colors[i % len(default_colors)]
 
         # Temperature
-        # Split plot: Top 20% (T5, T6), Bottom 80% (Others)
-        fig_t, (ax_t1, ax_t2) = plt.subplots(2, 1, figsize=self.figsize, sharex=True,
-                                             gridspec_kw={'height_ratios': [1, 4], 'hspace': 0.05})
+        if self.temperature_top_devices:
+            fig_t, (ax_t1, ax_t2) = plt.subplots(2, 1, figsize=self.figsize, sharex=True,
+                                               gridspec_kw={'height_ratios': [1, 4], 'hspace': 0.05})
+        else:
+            fig_t, ax_t2 = plt.subplots(figsize=self.figsize)
+            ax_t1 = None
 
         top_devs = self.temperature_top_devices
         
@@ -279,24 +282,25 @@ class THERMOS:
             start_dt = latest_dt - pd.Timedelta(days=float(self.days))
             ax_t2.set_xlim(start_dt, latest_dt)
 
-        # Top plot styling (High Temp)
-        ax_t1.set_ylim(15, 55)
-        ax_t1.set_yticks([20, 30, 40, 50])
+        if ax_t1 is not None:
+            # Top plot styling (High Temp)
+            ax_t1.set_ylim(15, 55)
+            ax_t1.set_yticks([20, 30, 40, 50])
         
-        # Grid for top plot: X-axis matches bottom (major+minor), Y-axis only major
-        ax_t1.grid(which="major", axis="both",
-                   color=self.grid.get("major_color"),
-                   alpha=self.grid.get("major_alpha"),
-                   linewidth=self.grid.get("major_lw"))
-        ax_t1.grid(which="minor", axis="x",
-                   color=self.grid.get("minor_color"),
-                   alpha=self.grid.get("minor_alpha"),
-                   linewidth=self.grid.get("minor_lw"),
-                   linestyle=self.grid.get("minor_ls"))
+            # Grid for top plot: X-axis matches bottom (major+minor), Y-axis only major
+            ax_t1.grid(which="major", axis="both",
+                       color=self.grid.get("major_color"),
+                       alpha=self.grid.get("major_alpha"),
+                       linewidth=self.grid.get("major_lw"))
+            ax_t1.grid(which="minor", axis="x",
+                       color=self.grid.get("minor_color"),
+                       alpha=self.grid.get("minor_alpha"),
+                       linewidth=self.grid.get("minor_lw"),
+                       linestyle=self.grid.get("minor_ls"))
 
-        ax_t1.legend(ncol=self.legend["ncol"], frameon=self.legend["frameon"], framealpha=self.legend["framealpha"],
-                     facecolor=self.legend["facecolor"], edgecolor=self.legend["edgecolor"])
-        ax_t1.margins(x=0.01, y=0.05)
+            ax_t1.legend(ncol=self.legend["ncol"], frameon=self.legend["frameon"], framealpha=self.legend["framealpha"],
+                         facecolor=self.legend["facecolor"], edgecolor=self.legend["edgecolor"])
+            ax_t1.margins(x=0.01, y=0.05)
 
         # Bottom plot styling (Normal Temp)
         ax_t2.set_ylabel("Temperature (°C)", labelpad=6)

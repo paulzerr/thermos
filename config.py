@@ -29,7 +29,7 @@ CONFIG = {
         "figsize": (16, 9),
         "linewidth": 1.3,
         "temperature_ylim": None,
-        "temperature_top_devices": ["T6"],
+        "temperature_top_devices": [],
         "legend": {"ncol": 3},
         "colors": {"T1": "#1f77b4", "T3": "#2ca02c", "T4": "#d62728",
                    "T6": "#8c564b", "T7": "#e377c2", "T8": "#7f7f7f"},
