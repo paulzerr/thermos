@@ -34,10 +34,12 @@ class DeploymentTests(unittest.TestCase):
                 git('commit', '-qm', 'old release')
                 old = git('rev-parse', 'HEAD')
                 (root / 'source.py').write_text('new')
+                git('rm', '--cached', 'output/data')
                 git('commit', '-qam', 'new release')
                 new = git('rev-parse', 'HEAD')
                 if detached:
-                    git('checkout', '--detach', old)
+                    git('update-ref', '--no-deref', 'HEAD', old)
+                    git('read-tree', old)
                 else:
                     git('reset', '--mixed', old)
                 (root / 'output/data').write_text('board operating data')
@@ -45,6 +47,7 @@ class DeploymentTests(unittest.TestCase):
                 git('update-ref', 'HEAD', new, old)
                 self.assertEqual(git('rev-parse', 'HEAD'), new)
                 self.assertEqual((root / 'output/data').read_text(), 'board operating data')
+                self.assertEqual(git('ls-files', 'output/data'), '')
                 branch = subprocess.run(['git', 'symbolic-ref', '--quiet', 'HEAD'], cwd=root, text=True, capture_output=True)
                 self.assertEqual(branch.returncode, 1 if detached else 0)
 

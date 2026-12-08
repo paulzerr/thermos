@@ -52,7 +52,7 @@ rejected and logged. Network failures are logged without stopping Bluetooth
 collection. Request/response files, a full database before snapshot and exact
 SQL are saved in the run's `outside_temperature/` folder. This feature fetches
 the latest report once per data run; it does not install continuous polling or
-recover reports missed between runs. The included database also contains a
+recover reports missed between runs. The saved KNMI archive provides a
 measured historical backfill from KNMI's public Data Explorer, from 1 December
 2026 through 8 December 2026. Its ten-minute observations use the same
 48-second duplication grid and ten-minute validity limit. They are provisional
@@ -237,10 +237,13 @@ cd /home/rainfern/ALL_PROJECTS/thermos
 python -m unittest discover -v
 ```
 
-## Included output
+## Local database and plot preview
 
-The repository includes `output/thermometers.sqlite3` and `output/temperature.png`.
+The running database `output/thermometers.sqlite3` is local data: it is ignored
+by Git and is never shipped with source updates. Collection creates it as needed.
+Existing local and VIM3 databases remain on disk when Git tracking is removed.
 SQLite contains raw packets, history, live observations, and alignment provenance.
+The repository retains `output/temperature.png` as a plot preview.
 Runtime backups, SQL audit logs, lock files, and console logs stay local and are
 excluded from Git.
 

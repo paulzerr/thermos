@@ -44,6 +44,8 @@ The board runs `/home/khadas/thermos`, using `.venv/bin/python`.
    checking out/resetting the operating output files. A pinned detached HEAD or
    local `master` is supported; its existing layout is preserved. No root privileges or
    service-definition changes are required. No collection is started.
+   Removing database tracking updates Git's index only; the database file stays
+   on disk and becomes ignored. No rebase or history rewrite is needed.
 5. Retain `apply.log` and the final JSON result; independently verify the board's
    HEAD matches the pushed SHA and the phone endpoint returns schema 1. Check
    database/PNG hashes match the inspected values. The helper runs SQLite

@@ -32,7 +32,8 @@ backfill does not add a recurring historical download.
 
 Before writing, the importer captures the complete existing SQLite database;
 the exact executed SQL and import summary are retained in the local run folder.
-The published output includes the updated SQLite database and seven-day PNG.
+The backfill updates the local SQLite database and seven-day PNG. The running
+database is kept on disk and excluded from Git; source deployments never replace it.
 Validation: 34 tests pass, SQLite integrity check passes, foreign keys pass,
 and sensor history, live observations, downloads and raw packets match the
 before snapshot exactly.

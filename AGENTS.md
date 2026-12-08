@@ -22,8 +22,9 @@ future updates from approval for an interactive push/deployment.
 - SSH: `vim3/ssh.sh vim3` in that kit; board `khadas@Khadas.local`, currently
   `192.168.1.50`.
 - App: `/home/khadas/thermos`; Python: `.venv/bin/python`.
-- Deploy source only. Never copy GitHub's tracked database or PNG over board
-  output. Preserve `.venv`, `output`, audits, credentials and board configuration.
+- Keep the running database untracked and ignored by Git. Deploy source only;
+  never replace or delete board output when removing database tracking or
+  updating source. Preserve `.venv`, `output`, audits, credentials and board configuration.
 - Board overrides: `hci0`, plotting cutoff `2026-12-05`, read-only plot loading.
 - Deployment and collection use `output/grab_data.lock`. Collection must take
   the lock before importing application code. Defer updates when collection is

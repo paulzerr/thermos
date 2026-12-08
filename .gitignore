@@ -5,5 +5,4 @@ __pycache__/
 .env.*
 config.local.json
 output/*
-!output/thermometers.sqlite3
 !output/temperature.png
