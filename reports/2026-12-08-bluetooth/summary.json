@@ -1,0 +1,64 @@
+{
+  "planned_trials": 54,
+  "completed_trials": 54,
+  "elapsed_seconds": 1038.28,
+  "aborted": null,
+  "by_limit": {
+    "10": {
+      "trial_slots": 18,
+      "outcomes": {
+        "ready": 7,
+        "connect_timeout": 5,
+        "discovery_failed": 6
+      },
+      "connection_attempts": 12,
+      "real_connection_attempts": 12,
+      "ready": 7,
+      "timeouts": 5,
+      "forgotten_device_errors": 0,
+      "median_ready_seconds": 5.962,
+      "median_physical_link_seconds": 4.996,
+      "median_service_setup_seconds": 0.803,
+      "max_ready_seconds": 8.704,
+      "total_trial_seconds": 288.521,
+      "total_connection_seconds": 110.297
+    },
+    "20": {
+      "trial_slots": 18,
+      "outcomes": {
+        "ready": 10,
+        "discovery_failed": 5,
+        "connect_timeout": 3
+      },
+      "connection_attempts": 13,
+      "real_connection_attempts": 13,
+      "ready": 10,
+      "timeouts": 3,
+      "forgotten_device_errors": 0,
+      "median_ready_seconds": 8.842,
+      "median_physical_link_seconds": 8.018,
+      "median_service_setup_seconds": 0.899,
+      "max_ready_seconds": 19.638,
+      "total_trial_seconds": 345.56,
+      "total_connection_seconds": 164.492
+    },
+    "30": {
+      "trial_slots": 18,
+      "outcomes": {
+        "ready": 14,
+        "discovery_failed": 4
+      },
+      "connection_attempts": 14,
+      "real_connection_attempts": 14,
+      "ready": 14,
+      "timeouts": 0,
+      "forgotten_device_errors": 0,
+      "median_ready_seconds": 11.84,
+      "median_physical_link_seconds": 9.994,
+      "median_service_setup_seconds": 1.36,
+      "max_ready_seconds": 23.86,
+      "total_trial_seconds": 350.074,
+      "total_connection_seconds": 167.377
+    }
+  }
+}

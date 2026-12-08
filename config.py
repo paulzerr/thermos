@@ -10,7 +10,7 @@ CONFIG = {
     "data_dir": str(ROOT / "output"),
     "output_filename": "thermometers.sqlite3",
     "scan_timeout": 12.0,
-    "connect_timeout": 10.0,
+    "connect_timeout": 30.0,
     "idle_timeout": 6.0,
     "retry_pause": 2.0,
     "adapter": "hci1",  # The single adapter used in the live connection tests.

@@ -1,0 +1,18 @@
+{
+  "limits": [
+    10.0,
+    20.0,
+    30.0
+  ],
+  "rounds": 3,
+  "trials": 54,
+  "adapter": "hci1",
+  "order": "rotate sensor order and timeout order each round",
+  "measures": [
+    "discovery",
+    "physical link",
+    "ready after service enumeration",
+    "cleanup"
+  ],
+  "scope": "connection only; no history or sensor setting commands"
+}

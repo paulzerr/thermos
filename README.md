@@ -115,6 +115,19 @@ are counted across the whole run, with success, failure and duration logged.
 The queue uses one active sensor at a time; it does not assume the adapter can
 maintain ten simultaneous connections. The connection timeout remains
 configurable separately from scanning and stalled-transfer timeouts.
+The default connection allowance is 30 seconds. An 8 December 2026 test ran 54
+connection-only trials over 17 minutes, rotating 10/20/30-second limits across
+all six sensors for three rounds on one adapter. After excluding 15 searches
+that did not find the sensor, connections succeeded 7/12 times at 10 seconds,
+10/13 at 20 seconds, and 14/14 at 30 seconds. Successful connections took
+3.2–23.9 seconds. This run favored 30 seconds; it does not establish a universal
+success rate or simultaneous-connection capacity. Successful attempts proceed
+immediately without waiting out the allowance.
+The [saved timeout assessment](reports/2026-12-08-bluetooth/README.md) includes
+retry costs, uncertainty, per-sensor differences, discovery misses and all 54
+original trial records. About 25 seconds is an untested candidate; the best
+tested limit remains 30 seconds. Reproduce the analysis with
+`python analyze_connections.py`; it reads saved data and does not use Bluetooth.
 Bluetooth cancellation and disconnect cleanup can add time beyond the connection
 limit. The next sensor waits for cleanup; if a connection remains active after
 cleanup fails, the run stops and logs the failure instead of starting another
@@ -131,7 +144,7 @@ Run the synchronization regression tests:
 
 ```bash
 cd /home/rainfern/ALL_PROJECTS/thermos
-python -m unittest -v test_sync
+python -m unittest -v test_sync test_connection_analysis
 ```
 
 ## Included output
