@@ -1,0 +1,22 @@
+{
+  "url": "https://dataverkenner.knmi.nl/en/measurements/chartbuilder",
+  "method": "POST",
+  "purpose": "Read-only public chart data request",
+  "headers": {
+    "Next-Action": "40e6f7594ffd85a4762d57ab23c08debda373a7afb",
+    "Content-Type": "text/plain;charset=UTF-8",
+    "Accept": "text/x-component"
+  },
+  "body": [
+    {
+      "locations": [
+        "0-20000-0-06380"
+      ],
+      "dataSeries": [
+        "aws_tg_10min"
+      ],
+      "start": "$D2026-12-01T00:00:00.000Z",
+      "end": "$D2026-12-08T14:26:40.021Z"
+    }
+  ]
+}

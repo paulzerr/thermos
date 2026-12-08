@@ -45,8 +45,18 @@ rejected and logged. Network failures are logged without stopping Bluetooth
 collection. Request/response files, a full database before snapshot and exact
 SQL are saved in the run's `outside_temperature/` folder. This feature fetches
 the latest report once per data run; it does not install continuous polling or
-recover reports missed between runs. Outside history begins with the first
-saved observation, without invented backfill.
+recover reports missed between runs. The included database also contains a
+measured historical backfill from KNMI's public Data Explorer, from 1 December
+2026 through 8 December 2026. Its ten-minute observations use the same
+48-second duplication grid and ten-minute validity limit. They are provisional
+station measurements, not modeled temperatures. The original source response,
+request and normalized observations are saved in
+[`reports/2026-12-08-outside-temperature/`](reports/2026-12-08-outside-temperature/).
+To reimport that saved archive and redraw the plot, without Bluetooth or network
+access, run `python backfill_outside.py`. Reimporting does not duplicate reports.
+It takes the downloader's lock and saves a full database before snapshot plus
+the exact SQL in `output/runs/`. This command imports the included archive;
+it does not fetch future historical data automatically.
 
 To redraw without downloading:
 

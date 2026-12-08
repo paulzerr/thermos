@@ -16,6 +16,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 from config import CONFIG
+from backfill_outside import import_observations
 from outside_weather import collect_outside_temperature, repeat_outside_samples
 from plotter import THERMOS as Plotter
 from sync import Sample, Store
@@ -119,6 +120,41 @@ class OutsideWeatherTests(unittest.TestCase):
             self.assertTrue(Path(path).exists())
         finally:
             plt.close('all')
+
+    def test_historical_import_is_audited_idempotent_and_preserves_sensor_data(self) -> None:
+        database: Path = self.root / self.config['output_filename']
+        store = Store(database)
+        store.live('T1', self.now, Sample(2100, 5000, 3000), b'original')
+        store.close()
+        archive: Path = self.root / 'observations.json'
+        data: dict = {'source': 'KNMI Dataverkenner', 'station': '0-20000-0-06380',
+                      'series': 'aws_tg_10min', 'retrieved_at': 3600,
+                      'observations': [{'observed_at': '1970-01-01T00:16:00Z',
+                                        'temperature_c': -1.2, 'quality_checked': False},
+                                       {'observed_at': '1970-01-01T00:26:00Z',
+                                        'temperature_c': None, 'quality_checked': False},
+                                       {'observed_at': '1970-01-01T00:50:00Z',
+                                        'temperature_c': 3.4, 'quality_checked': False}]}
+        archive.write_text(json.dumps(data))
+        result: dict = import_observations(self.config, archive, self.root / 'audit1')
+        self.assertEqual(result['inserted'], 2)
+        self.assertEqual(import_observations(self.config, archive, self.root / 'audit2')['inserted'], 0)
+        with closing(sqlite3.connect(database)) as db:
+            self.assertEqual(db.execute('SELECT payload FROM live').fetchone()[0], b'original')
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM outside_temperature').fetchone()[0], 2)
+            rows: list = db.execute('SELECT recorded_at,temperature,observed_at FROM outside_temperature_samples').fetchall()
+            self.assertEqual({row[1] for row in rows}, {-120, 340})
+            self.assertFalse(any(1560 <= row[0] < 3000 for row in rows))
+            self.assertTrue(all(row[0] % 48 == 0 and row[2] <= row[0] < row[2] + 600 for row in rows))
+            self.assertFalse(db.execute('PRAGMA foreign_key_check').fetchall())
+        with closing(sqlite3.connect(self.root / 'audit1/before.sqlite3')) as before:
+            self.assertEqual(before.execute('SELECT COUNT(*) FROM outside_temperature').fetchone()[0], 0)
+        self.assertIn('INSERT INTO outside_temperature', (self.root / 'audit1/updates.sql').read_text())
+        data['station'] = 'another station'
+        archive.write_text(json.dumps(data))
+        with self.assertRaises(ValueError):
+            import_observations(self.config, archive, self.root / 'invalid')
+        self.assertFalse((self.root / 'invalid').exists())
 
 
 if __name__ == '__main__':

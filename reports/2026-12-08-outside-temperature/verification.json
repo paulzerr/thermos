@@ -1,0 +1,32 @@
+{
+  "history": {
+    "rows": 129597,
+    "sha256": "f9a9aee4a0e5987aab45541b7f3ae62688777b6d9536784b52e0740a8588291d"
+  },
+  "live": {
+    "rows": 35,
+    "sha256": "0e96356510c29a0c1c125dbf4cc21aa03cffe2540ecb8d28ead97d35b228424d"
+  },
+  "downloads": {
+    "rows": 38,
+    "sha256": "8d2e5cdf9efd10469cf7f4228657b7ce864f7fefec1dea5ee52be4f481703696"
+  },
+  "packets": {
+    "rows": 727430,
+    "sha256": "e3c4b78c2bfeef7c7f1ea18f28ee916e4f5aa4bdd91f66321ac53a26058758eb"
+  },
+  "quick_check": "ok",
+  "outside_samples": 13671,
+  "outside_archive_observations": 1094,
+  "source_times_utc": {
+    "first": "2026-12-01T00:10:00.000Z",
+    "last": "2026-12-08T14:20:00.000Z"
+  },
+  "audit_directory": "output/runs/20261208_152755_outside_backfill",
+  "retrieved_at_utc": "2026-12-08T14:26:40.201867+00:00",
+  "sha256": {
+    "request.json": "b2f648bdc92459db52827537cce63ec6853b3242f7d237011ac87faf46f2a5f6",
+    "response.rsc": "6e25fc06058cddbdcf1204f3681d1963757d8b061ebcdacd083aea472d12d7ab",
+    "observations.json": "d83f10e902163b344475d04b571fd09e7d3f798b5d52cfc79f54c2aaf25b19e6"
+  }
+}

@@ -17,7 +17,7 @@ def repeat_outside_samples(store: Store, interval: float, until: float) -> None:
     rows: list = []
     for i, report in enumerate(reports):
         # Do not extend an old reading across missing reporting intervals.
-        validity: int = 600 if report['source'] == 'Buienradar/KNMI' else 1800
+        validity: int = 1800 if report['source'] == 'NOAA AWC METAR' else 600
         end: float = min(until, report['observed_at'] + validity)
         if i + 1 < len(reports):
             end = min(end, reports[i + 1]['observed_at'])
