@@ -15,6 +15,7 @@ CONFIG = {
     "retry_pause": 2.0,
     "adapter": "hci1",  # The single adapter used in the live connection tests.
     "progress_hz": 4.0,
+    "outside_temperature": {"location": "Maastricht, NL", "station": "6380"},
     # Seconds between stored averages. Used only for the initial estimated
     # backfill and older records; overlap alignment never uses device clocks.
     "sample_seconds": {"T1": 48.0, "T3": 1800.0, "T4": 120.0,
@@ -24,7 +25,7 @@ CONFIG = {
         "out_dir": str(ROOT / "output"),
         "tz": "Europe/Amsterdam",
         "days": 7,
-        "devices": list(SENSORS),
+        "devices": [*SENSORS, "outside_temperature"],
         "save_only": True,
         "figsize": (16, 9),
         "linewidth": 1.3,
@@ -32,6 +33,7 @@ CONFIG = {
         "temperature_top_devices": [],
         "legend": {"ncol": 3},
         "colors": {"T1": "#1f77b4", "T3": "#2ca02c", "T4": "#d62728",
-                   "T6": "#8c564b", "T7": "#e377c2", "T8": "#7f7f7f"},
+                   "T6": "#8c564b", "T7": "#e377c2", "T8": "#7f7f7f",
+                   "outside_temperature": "#17becf"},
     },
 }

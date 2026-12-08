@@ -20,6 +20,34 @@ history, updates `output/thermometers.sqlite3`, and saves
 Paths are relative to this folder, independent of the current working directory.
 The legacy Bluetooth and plotting helpers are bundled in `thermos/`, so this repository is self-contained.
 
+Each `grab_data.py` run also fetches **outside_temperature** for Maastricht, NL,
+before the Bluetooth downloads, using the free
+[Buienradar.nl observation feed](https://www.buienradar.nl/overbuienradar/gratis-weerdata).
+Its Maastricht station (`6380`) supplies KNMI observations updated every ten
+minutes. It needs no API key. These are station measurements near Maastricht
+Airport, not city-center measurements or modeled forecasts.
+
+The `outside_temperature` SQLite table retains each original report, temperature
+in hundredths of °C, source, station, observation time and computer retrieval
+time. Naive feed timestamps are interpreted in Europe/Amsterdam. Original
+reports are deduplicated by source, station and observation time.
+`outside_temperature_samples` repeats these values on a 48-second grid, matching
+the fastest configured sensor (`min(sample_seconds)`). Every repeated row
+references its original report: duplication adds no measurement precision.
+A new observation replaces the previous value from its own measurement time.
+Missing reporting intervals stay empty; values are not carried forward beyond
+ten minutes. The earlier saved NOAA METAR observation is retained, with a
+30-minute validity limit for its repeated values. Repeats extend only as far as
+the current collection time and are plotted as steps in the same panel.
+
+Observations over three hours old or more than five minutes in the future are
+rejected and logged. Network failures are logged without stopping Bluetooth
+collection. Request/response files, a full database before snapshot and exact
+SQL are saved in the run's `outside_temperature/` folder. This feature fetches
+the latest report once per data run; it does not install continuous polling or
+recover reports missed between runs. Outside history begins with the first
+saved observation, without invented backfill.
+
 To redraw without downloading:
 
 ```bash
@@ -144,7 +172,7 @@ Run the synchronization regression tests:
 
 ```bash
 cd /home/rainfern/ALL_PROJECTS/thermos
-python -m unittest -v test_sync test_connection_analysis
+python -m unittest -v test_sync test_outside_weather test_connection_analysis
 ```
 
 ## Included output

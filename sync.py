@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,8 +54,8 @@ class Store:
             audit_dir.mkdir(parents=True, exist_ok=True)
             existed = self.path.exists()
             if existed:
-                with sqlite3.connect(self.path) as source:
-                    with sqlite3.connect(audit_dir / "before.sqlite3") as target:
+                with closing(sqlite3.connect(self.path)) as source:
+                    with closing(sqlite3.connect(audit_dir / "before.sqlite3")) as target:
                         source.backup(target)
             (audit_dir / "before_state.json").write_text(json.dumps({
                 "path": str(self.path), "existed": existed,
@@ -95,6 +96,18 @@ class Store:
                 humidity INTEGER, battery INTEGER, payload BLOB NOT NULL
             );
             CREATE INDEX IF NOT EXISTS live_time ON live(sensor, observed_at);
+            CREATE TABLE IF NOT EXISTS outside_temperature (
+                source TEXT NOT NULL, station TEXT NOT NULL,
+                observed_at REAL NOT NULL, retrieved_at REAL NOT NULL,
+                temperature INTEGER NOT NULL, payload TEXT NOT NULL,
+                PRIMARY KEY(source, station, observed_at)
+            );
+            CREATE TABLE IF NOT EXISTS outside_temperature_samples (
+                recorded_at INTEGER PRIMARY KEY, temperature INTEGER NOT NULL,
+                source TEXT NOT NULL, station TEXT NOT NULL, observed_at REAL NOT NULL,
+                FOREIGN KEY(source, station, observed_at)
+                    REFERENCES outside_temperature(source, station, observed_at)
+            );
         """)
         self.db.commit()
 

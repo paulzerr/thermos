@@ -457,10 +457,13 @@ class RuntimeTests(unittest.TestCase):
                 return 'temperature.png', None, None
             stream = io.StringIO()
             with patch('grab_data.CONFIG', config), patch('sys.stdout', stream), \
+                 patch('grab_data.collect_outside_temperature') as weather, \
                  patch('grab_data.Downloader') as downloader, patch('grab_data.Plotter') as plotter:
                 downloader.side_effect = lambda cfg: SimpleNamespace(download=lambda: download(cfg))
                 plotter.return_value.plot.side_effect = plot
                 grab_data.main()
+                weather.assert_called_once()
+                self.assertIn('run_dir', weather.call_args.args[0])
             self.assertEqual(stream.getvalue().count('CONNECT'), 1)
             self.assertNotIn('diagnostic', stream.getvalue())
             log = next(Path(tmp).glob('runs/*/run.log')).read_text()

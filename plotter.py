@@ -1,6 +1,7 @@
 """Read SQLite into the existing plotter, with a host-clock seven-day window."""
 import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -15,9 +16,10 @@ class THERMOS(OriginalPlotter):
         self.database = Path(config['data_dir']) / config['output_filename']
         self.window_end = time.time()
         self.live_rows = []
+        self.outside_rows = []
 
     def load(self):
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db:
             frame = pd.read_sql_query("""
                 SELECT sensor AS device_id, recorded_at AS unix_ts,
                        temperature / 100.0 AS temp_c, humidity / 100.0 AS humidity,
@@ -31,6 +33,12 @@ class THERMOS(OriginalPlotter):
                 ON l.sensor=latest.sensor AND l.observed_at=latest.t
                 WHERE l.observed_at >= ?
             """, (self.window_end - float(self.days) * 86400,)).fetchall()
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='outside_temperature_samples'").fetchone():
+                self.outside_rows = db.execute("""
+                    SELECT recorded_at AS observed_at, temperature / 100.0 AS temp_c
+                    FROM outside_temperature_samples
+                    WHERE recorded_at >= ? AND recorded_at <= ? ORDER BY recorded_at
+                """, (self.window_end - float(self.days) * 86400, self.window_end)).fetchall()
         if self.devices:
             frame = frame[frame.device_id.isin(self.devices)].copy()
         return self._sanitize_and_split(frame)
@@ -44,6 +52,11 @@ class THERMOS(OriginalPlotter):
         ax.xaxis.set_major_locator(mdates.DayLocator(tz=zone))
         ax.xaxis.set_major_formatter(mdates.DateFormatter('%d %b', tz=zone))
         ax.figure.suptitle(f"Temperature · last {self.days} days · {self.tz}", fontsize=18)
+        if self.outside_rows and (not self.devices or 'outside_temperature' in self.devices):
+            ax.plot([pd.Timestamp(r['observed_at'], unit='s', tz='UTC') for r in self.outside_rows],
+                    [r['temp_c'] for r in self.outside_rows], marker='o', markersize=4,
+                    linewidth=self.linewidth, drawstyle='steps-post', color=self.colors.get('outside_temperature'),
+                    label='outside_temperature · Maastricht (Buienradar.nl / KNMI)')
         for row in self.live_rows:
             sensor = row['sensor']
             if self.devices and sensor not in self.devices:

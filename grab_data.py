@@ -10,6 +10,7 @@ from config import CONFIG
 from downloader import THERMOS as Downloader
 from plotter import THERMOS as Plotter
 from runtime import TerminalTable, file_logging
+from outside_weather import collect_outside_temperature
 
 
 def main():
@@ -24,6 +25,7 @@ def main():
             try:
                 with (data_dir / 'grab_data.lock').open('w') as lock:
                     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    collect_outside_temperature(config)
                     database = Downloader(config).download()
                     logging.info('Downloaded to %s', database)
                     temperature, _, _ = Plotter(CONFIG).plot()
