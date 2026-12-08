@@ -32,7 +32,7 @@ MASTER_DEVICE_LIST: List[Dict[str, Any]] = [
     #{"id": "T1", "number": 1, "mac": "A4:C1:38:01:4C:C9", "bt_name": "ATC_4AEAF7"}, # SIMONE
     #{"id": "T3B", "number": 1, "mac": "A4:C1:38:8E:BA:CF", "bt_name": "ATC_8EBACF"}, # CHARL
 
-    {"id": "T1", "number": 1, "mac": "A4:C1:38:32:97:9D", "bt_name": "ATC_4AEAF7"},
+    {"id": "T1", "number": 1, "mac": "A4:C1:38:4A:EA:F7", "bt_name": "ATC_4AEAF7"},
      {"id": "T2", "number": 2, "mac": "A4:C1:38:B4:CA:DA", "bt_name": "ATC_B4CADA"},
      {"id": "T3", "number": 3, "mac": "A4:C1:38:B8:1C:80", "bt_name": "ATC_B81C80"},
      {"id": "T4", "number": 4, "mac": "A4:C1:38:78:69:29", "bt_name": "ATC_786929"},
@@ -116,8 +116,10 @@ class DeviceStatus:
     found: bool = False
     connect_try: int = 0
     connected: bool = False
+    connection_succeeded: bool = False
     received_total: int = 0
     writing: bool = False
+    saved: bool = False
     written_rows: int = 0
     done: bool = False
     error: Optional[str] = None

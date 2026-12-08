@@ -13,12 +13,8 @@ CONFIG = {
     "connect_timeout": 10.0,
     "idle_timeout": 6.0,
     "retry_pause": 2.0,
-    "max_connect_retries": 10,
-    "max_workers": 6,
-    "serialize_scan": True,
-    "adapter": None,  # BlueZ default; set "hci1" to use the second adapter.
-    "show_progress": True,
-    "progress_hz": 0.1,
+    "adapter": "hci1",  # The single adapter used in the live connection tests.
+    "progress_hz": 4.0,
     # Seconds between stored averages. Used only for the initial estimated
     # backfill and older records; overlap alignment never uses device clocks.
     "sample_seconds": {"T1": 48.0, "T3": 1800.0, "T4": 120.0,

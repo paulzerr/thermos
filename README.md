@@ -46,9 +46,11 @@ python /home/rainfern/ALL_PROJECTS/thermos/plot_data.py
 - Flat, ambiguous, conflicting, or nonoverlapping history is retained in the
   raw-packet tables and flagged `unmatched`. It is not silently assigned dates
   or merged. A clock moving backwards is also flagged.
-- **Live temperatures are separate** from stored, averaged history. A live
-  advertisement captured during discovery is timestamped with the system clock
-  and shown as a dot on the graph. The newest logged average can lag the display.
+- **Live temperatures are separate** from stored, averaged history. When the
+  discovery advertisement includes a decodable temperature, it is timestamped
+  with the system clock and shown as a dot on the graph. A sensor is accepted by
+  MAC address or name even without a temperature payload. The newest logged
+  average can lag the display.
 
 The configured logging intervals are 48 seconds (T1), 120 seconds (T4), and
 1,800 seconds (T3/T6/T7/T8), based on the observed logging cadence. Change
@@ -69,7 +71,56 @@ prevents overlapping manual/cron runs. No scheduler is installed automatically.
 The database contains all history, live observations, raw downloads, and alignment
 results; the plotted window is seven days.
 
-Bluetooth connection/scanning behavior follows `thermos/ble_io.py`. Only the
+The terminal shows one table and updates changed rows in place. A completed
+sensor keeps `ok (N)` in CONNECT, where N is the total connection-attempt count;
+it never returns to the queue. Redirected output contains only the final table.
+WRITE becomes `done` as soon as the database save finishes; STATE separately
+shows `disconnecting` until the radio has been released.
+
+Each run saves `run.log` (application messages, errors, tracebacks, warnings,
+and Bluetooth-library debug messages), `events.jsonl` (timed queue, scan,
+connection, transfer, save and disconnect events), and `discovery.jsonl`.
+`bluetooth-service.log` captures the system Bluetooth service's messages for
+the run, including crashes or restarts. The final sensor statuses and cumulative
+connection counts are saved in the event log even when a run is stopped.
+Advertisements, including signal strength and service payloads, are logged.
+Every history notification remains in SQLite and the SQL audit. Diagnostic
+messages and plotting messages go to files, not into the terminal table.
+
+Discovery summaries are appended to the run's `discovery.jsonl`.
+`no_advertisements` means no advertisement callbacks arrived; `target_not_seen`
+means other devices appeared; `found` means the sensor matched its MAC or name,
+regardless of temperature decoding. `scan_error` records a scanner failure.
+The summaries include advertisement-event and unique-device counts, target
+sightings, optional decoding errors, and the target's last-seen UTC time and
+RSSI in dBm, retained across retries within that run. Event counts represent
+Bleak callbacks, not every packet transmitted over the air.
+
+One adapter is selected at the start of the run and kept for the entire run.
+This computer uses `adapter: "hci1"`, the adapter used in the live tests.
+On a different computer, set `adapter` in `config.py` to its adapter name, or
+`None` to select a powered adapter automatically once at startup.
+Sensors take turns using it: discover, stop scanning, connect immediately,
+download the complete history, save, then disconnect. If BlueZ forgets a device,
+the next attempt explicitly discovers it again and keeps scanning until the
+connection is established. This handles forgotten devices without making
+scanning compete with every connection attempt.
+The incoming notification channel is explicitly closed before disconnecting.
+Disconnect errors are logged and do not invalidate saved history when the link
+is already closed.
+Failed attempts release the radio and rejoin the queue behind other sensors.
+Retries reuse the discovered device; only a device-not-found error triggers
+explicit rediscovery. There are no hidden address-based searches. Attempts
+are counted across the whole run, with success, failure and duration logged.
+The queue uses one active sensor at a time; it does not assume the adapter can
+maintain ten simultaneous connections. The connection timeout remains
+configurable separately from scanning and stalled-transfer timeouts.
+Bluetooth cancellation and disconnect cleanup can add time beyond the connection
+limit. The next sensor waits for cleanup; if a connection remains active after
+cleanup fails, the run stops and logs the failure instead of starting another
+sensor on an uncertain radio state.
+
+Only the
 read-history request `35 ff ff 00 00` is sent. The old optional `55` configuration
 request is omitted: history reads do not need it. Device clock and configuration
 settings are not changed. Protocol reference:
