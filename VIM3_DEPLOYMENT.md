@@ -70,6 +70,22 @@ The collection unit remains `thermos.service`; the read-only phone service is
 `thermos-file.service`. Deployment never restarts either service to test changes.
 The phone URL is `http://192.168.1.50:8080/temperatures.json`.
 
+## Phone endpoint source
+
+`phone_server.py` is the versioned source for the separate read-only phone service.
+It includes T2, label `floor`, in schema 1. Its standard-library HTTP tests run
+with the rest of `python -m unittest discover -q`, using a temporary local database.
+
+The source-only collector deployment above deliberately preserves the installed
+phone service. When applying the T2 update, deploy the exact pushed commit to the
+collector first, then separately update `/home/khadas/thermos-phone/server.py`
+from that commit's `phone_server.py` and restart `thermos-file.service` under an
+authorized maintenance session. Inspect the installed source first; do not make
+backup copies. Preserve the existing APK, unit and database. Verify that
+`temperatures.json` returns schema 1 and includes `T2`; it can initially have an
+empty points list until collection runs. No Android APK update or database
+migration is required.
+
 ## Failure handling
 
 No backup files or Git mirrors are created. Existing Git commits remain

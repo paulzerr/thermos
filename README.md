@@ -13,7 +13,7 @@ python /home/rainfern/ALL_PROJECTS/thermos/grab_data.py
 ```
 
 The entry point has the same download-then-plot flow as the original
-`grab_data.py`. Settings are in `config.py`. It selects T1, T3, T4, T6, T7,
+`grab_data.py`. Settings are in `config.py`. It selects T1, T2, T3, T4, T6, T7,
 and T8, retries Bluetooth failures indefinitely, downloads recent history with
 verified overlap, updates `output/thermometers.sqlite3`, and saves
 `output/temperature.png` covering the last seven days in Amsterdam time.
@@ -26,6 +26,13 @@ environment, `hci0`, December 5 plotting cutoff and read-only Android service.
 Machine-specific overrides live in untracked `config.local.json`. Collection
 takes the deployment lock before importing app code. Unattended updating is
 proposed in that workflow and remains disabled.
+
+The read-only Android endpoint source is `phone_server.py`. It includes T2
+(`A4:C1:38:B4:CA:DA`, label `floor`) along with the other sensors and weather.
+The existing Android app discovers these series from the JSON response; no APK
+update is needed. The endpoint remains a separate service: a collector deployment
+alone does not update its installed `/home/khadas/thermos-phone/server.py` copy.
+See the phone endpoint section in [the deployment workflow](VIM3_DEPLOYMENT.md).
 
 Each `grab_data.py` run also fetches **outside_temperature** for Maastricht, NL,
 before the Bluetooth downloads, using the free
@@ -98,7 +105,7 @@ python /home/rainfern/ALL_PROJECTS/thermos/plot_data.py
   average can lag the display.
 
 The configured logging intervals are 48 seconds (T1), 120 seconds (T4), and
-1,800 seconds (T3/T6/T7/T8), based on the observed logging cadence. Change
+1,800 seconds (T2/T3/T6/T7/T8), based on the observed logging cadence. Change
 `sample_seconds` if device logging settings change. It does not configure sensors.
 
 ## Persistence and retries
@@ -152,7 +159,7 @@ processes or extra adapters. The database writes run in one event loop.
 
 The app loads the known sensor objects already held by BlueZ on the selected
 adapter. These can connect without waiting for a new sighting. One shared
-background scan refreshes all six entries together while sensors wait to
+background scan refreshes all configured entries together while sensors wait to
 connect; a Python cache alone cannot keep an unpaired BlueZ entry alive.
 If a sensor is absent or BlueZ forgets it, the same scanner finds it, including sensors that are
 not yet at the front of the connection queue. Scanning stays active until
